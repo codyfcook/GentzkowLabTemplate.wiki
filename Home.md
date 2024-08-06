@@ -9,31 +9,90 @@ The template is distributed under the [MIT license](https://github.com/gentzkow/
 
 # Requirements
 
-Out of the box, the template requires only that you have the ability to run Linux/MacOS shell (`.sh`) scripts. 
+To run out of the box, the template requires:
+* Python 3.x
+* LaTex
+* Mac/Linux 
 
-Windows users can run these scripts using a Windows Bash emulator such as [GitBash](https://gitforwindows.org/).
+The template assumes that your Python executable is `python3`. If not, the 
+setup script will produce an error and prompt you to update `local_env.sh` 
+with the correct name of your Python executable. The example scripts assume that
+you have `pandas`, `numpy`, `statsmodels`, and `matplotlib` installed.
+
+The [Setup](#setup) section below describes how to use the template 
+with other tools, including R and Stata, as well as
+how to use the template without Python and/or Latex installed. 
 
 
 # Setup
 
-To create your own repository from the template, navigate to its [GitHub page](https://github.com/gentzkow/GentzkowLabTemplate) and click `Use this template`. See GitHub's [documentation](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) for more details.
-
-Then follow these steps.
+Here are the basic steps to set up and run the template on Linux/MacOS.
 
 ```sh
 # Clone the repo, cd into it
-git clone https://github.com/MyRepoName
-cd MyRepoName
+git clone https://github.com/gentzkow/GentzkowLabTemplate
+cd GentzkowLabTemplate
 
-# Run the `check_setup.sh` script to create local settings file 
-# local_env.sh, and check that local executables are correctly 
-# installed.
-bash check_setup.sh
+# Run setup script to create local settings file local_env.sh,
+# and check that local executables are correctly installed.
+bash setup.sh
 
-# Run the `run_all.sh` script to check that the template runs 
-# without error
+# Run the `run_all.sh` script at the root of the repository to 
+# check that the template runs without error
 bash run_all.sh
 ```
+
+On **Windows**, the steps are the same, but you will need to use a Bash emulator
+such as [Git Bash](https://gitforwindows.org/) to execute the shell scripts. 
+
+To create your own repository from the template, navigate to the template's
+[GitHub page](https://github.com/gentzkow/GentzkowLabTemplate) and click `Use this template`.
+See the [GitHub documentation](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
+for more details.
+
+For illustration purposes, the template includes sample data building and
+analysis scripts in Python, R, and Stata, and sample files to create slides
+and paper drafts in Latex. The R and Stata scripts are commented out by default,
+so that the template will run out of the box with only Python and Latex installed.
+
+The R Studio executable must be callable from the command line. The template assumes
+that the executable is `rstudio`. If your executable has a different name,
+you will need to update it in the `local_env.sh` file created by `setup.sh`. The
+example scripts assume that you have `tidyverse`, `stargazer`, and `ggplot2` installed. 
+
+The Stata executable must be callable from the command line. The template assumes
+that the executable is `StataMP`. If your executable has a different name,
+you will need to update it in the `local_env.sh` file created by `setup.sh`. The
+example scripts assume that you have `estout` installed.
+
+To use the template with **other tools, such as Julia, Matlab, or Lyx**, you will
+need to add lines to the `make.sh` files to run the relevant scripts, following the same
+format as the `run_python`, `run_R`, and `run_stata` commands in the deafult `make.sh`
+files.
+
+To use the template **without Python**, comment out the lines beginning `run_python` in
+`1_data/make.sh` and `2_analysis/make.sh`. 
+
+To use the template **without Latex**, comment out the lines beginning `run_latex` in
+`3_slides/make.sh` and `4_paper/make.sh`.
+
+
+# Repository organization
+
+## Overview
+
+* `README.txt`: This readme file.
+* `LICENSE.txt`: The template's MIT License.
+* `setup.sh`: Creates `local_env.sh` at the root of the repository and checks that repository requirements are met.
+* `run_all.sh`: Runs the repository from beginning to end
+* `local_env.sh`: Stores settings and paths specific to a user's local environment. This file is not committed to Git.
+* `/lib/`: Contains code libraries/packages that are used across multiple parts of the repository.
+* `/0_raw/`: Contains raw data, images, etc. that are inputs to the code downstream and are committed to the repository.
+* `/1_data/`: Wrangles the data
+* `/2_analysis/`: Runs the analysis.
+* `/3_slides/`: Makes the slides.
+* `/4_paper/`: Makes the paper.
+* `/5_sandbox/`: In-progress code; exploratory analyses. Not a proper module. Use subfolders within for each task. 
 
 
 # Examples
@@ -69,6 +128,8 @@ The `local_env.sh` settings file at the top level of the repository (created whe
 * `/2_analysis/`: Runs the analysis.
 * `/3_slides/`: Makes the slides.
 * `/4_paper/`: Makes the paper.
+* `/5_sandbox/`: In-progress code; exploratory analyses. Not a proper module. Use subfolders within for each task. 
+* `/6_notes/`: For Latex notes, each of which should be in a separate folder
 
 ## Modules
 
@@ -86,8 +147,8 @@ Organizing a repository into modules has several advantages:
 * Any given module can be run from beginning to end in a reasonable amount of time
 * Well-organized modules produce clean commit histories
 
-he default structure of the template is just an example. You should define and organize modules
-in the way that makes sense for your projet. You can add additional modules at the top level of the repository --
+The default structure of the template is just an example. You should define and organize modules
+in the way that makes sense for your project. You can add additional modules at the top level of the repository --
 for example,
 
 * `1_data`
