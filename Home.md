@@ -98,8 +98,6 @@ To use the template **without Latex**, comment out the lines beginning `run_late
 
 # Examples
 
-The directory `/examples/` contains example scripts that illustrate how to use the template with tools such as R, Python, Stata, Julia, Matlab, LaTeX, and Lyx. The `README.md` files in these directories provide additional detail on how to use the respective tool with the template and requirements for running the example scripts.
-
 The general steps to set up the template to run the example scripts are:
 
 1. Make sure the appropriate software (e.g., Python, R) is installed along with any required libraries/packages
