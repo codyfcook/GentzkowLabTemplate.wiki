@@ -6,6 +6,7 @@ To learn more about the principles behind the template, see [Code and Data for t
 
 The template is distributed under the [MIT license](https://github.com/gentzkow/GentzkowLabTemplate/blob/main/LICENSE.txt). 
 
+Note that I am still adapting the template to match my specific needs. Main changes needed: integration with GCP products (e.g., buckets for storing data and BigQuery as a relational database) and software dependency management.
 
 # Requirements
 
