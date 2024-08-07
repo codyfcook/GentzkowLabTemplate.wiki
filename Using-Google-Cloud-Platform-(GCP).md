@@ -17,6 +17,7 @@ Permissions, billing, etc. are all set at the project level, so any work you do 
 There are web UIs for [BigQuery](https://console.cloud.google.com/bigquery?project=model-housing) and [Buckets](https://console.cloud.google.com/storage/browser?project=model-housing). However, I primarily use GCP tools via Python. 
 
 ## BigQuery 
+Here I cover a few of the very basics for working with BigQuery in Python. GCP has very good documentation [here](https://cloud.google.com/bigquery/docs), including guidance on how to write SQL queries. The two main benefits of using BigQuery over a local MySQL/duckdb database are 1) can scale up infinitely while still being extremely fast; 2) GCP has invested a ton into various optimizations for BigQuery, e.g. working with [geospatial data](https://cloud.google.com/bigquery/docs/geospatial-data). You can even [run regressions or estimate ML models](https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create) with BigQuery, although I wouldn't recommend it. 
 
 Initialize client as follows: 
 ```python
@@ -27,7 +28,7 @@ from google.cloud import bigquery
 client = bigquery.Client()
 ```
 
-Pulling data from BigQuery table
+Pulling data from BigQuery table:
 ```python
 # BigQuery is extremely efficient at running spatial joins.
 # Here is an example that finds the tract of each LIHTC developments using its coordinates
@@ -57,18 +58,48 @@ query_job.result() # Wait for result to finish. Can let it run asynchronously by
 ```
 For large tables (>50gb), it's often best to specify a [partition](https://cloud.google.com/bigquery/docs/partitioned-tables) column in the job config. 
 
-Creating a new BigQuery table from a pandas DataFrame
+Creating a new BigQuery table from a pandas DataFrame:
 ```python
 d = pd.DataFrame([[1,2,3], [4,5,6]], columns=['a', 'b', 'c'])
 job_config = bigquery.LoadJobConfig(write_disposition='WRITE_TRUNCATE')
 job = client.load_table_from_dataframe(d, destination_table, job_config=job_config) 
 job.result()
 ```
-For polars DataFrames you can just add `d.to_pandas()` first, or see [here](https://docs.pola.rs/user-guide/io/bigquery/#write). 
+For polars DataFrames you can just add `d.to_pandas()` first, or see [here](https://docs.pola.rs/user-guide/io/bigquery/#write) for going direct Polars-->BQ. 
 
-Delete a table 
+Deleting a table:
 ```python
 client.delete_table(destination_table, not_found_ok=True)
+
+BigQuery charges $6 per terabyte scanned. While this rarely become prohibitively expensive, for querying large table (e.g., Infutor migration histories) please put some thought into how you write the query. Writing `select * from infutor` will scan the _entire_ table, when you may only need to select a few columns -- `select pid, address, movein_year, moveout_year from infutor` would be much cheaper. 
 ```
 
 ## GCP buckets
+Buckets are basically a super-sized version of Google Drive -- you can store anything you'd like there, and it has similar file system structure. I generally use it to store raw versions of data (e.g., before creating a cleaned BigQuery table to hold the data), or to store files that I want to be able to easily access from many different environments. 
+
+Pandas and polars can directly read/write directly using an objects URL: 
+```python
+# Read in (note that you can read from the communal-data project even if your config is set to model-housing project)
+d_pandas = pd.read_csv('gs://communal-data/opportunity_atlas/tract_outcomes_early.csv')
+d_polars = pl.read_csv('gs://communal-data/opportunity_atlas/tract_outcomes_early.csv')
+
+# Write back as a parquet
+d_pandas.to_parquet('gs://communal-data/opportunity_atlas/tract_outcomes_early.parquet')
+d_polars.write_parquet('gs://communal-data/opportunity_atlas/tract_outcomes_early.parquet')
+```
+
+For other types of Python objects, a good option is usually to write as a pickle file, which takes a bit more work:
+```python
+import pickle 
+import gcsfs
+fs = gcsfs.GCSFileSystem(project = 'model-housing', token='cloud')
+
+# Write
+dict = {'hello':'world'}
+with fs.open('gs://communal-data/test_dict.pickle', 'wb') as handle:
+    pickle.dump(dict, handle)
+
+# Read
+with fs.open('gs://communal-data/test_dict.pickle', 'rb') as handle:
+    dict = pickle.load(handle)
+```
