@@ -38,13 +38,13 @@ select
 from communal-data.LIHTC.projects p
 join communal-data.geos.trct tr
     on st_covers(tr.geom, st_geogpoint(p.longitude, p.latitude)
-```
+'''
 # Pull to pandas 
 d = client.query(query).to_dataframe()
 
 # Or pull to polars 
 d = pl.from_arrow(client.query(query).result().to_arrow())
-'''
+```
 
 Creating a new BigQuery table, without pulling the data locally: 
 ```python
