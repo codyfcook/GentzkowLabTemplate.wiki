@@ -27,17 +27,48 @@ from google.cloud import bigquery
 client = bigquery.Client()
 ```
 
-
 Pulling data from BigQuery table
 ```python
+# BigQuery is extremely efficient at running spatial joins.
+# Here is an example that finds the tract of each LIHTC developments using its coordinates
 query = f'''
 select
-    
-from {config['trip_reports_table']}
-group by 1
-order by 1 asc 
-
+    p.hud_id,
+    tr.trct
+from communal-data.LIHTC.projects p
+join communal-data.geos.trct tr
+    on st_covers(tr.geom, st_geogpoint(p.longitude, p.latitude)
+```
+# Pull to pandas 
 d = client.query(query).to_dataframe()
+
+# Or pull to polars 
+d = pl.from_arrow(client.query(query).result().to_arrow())
 '''
 
+Creating a new BigQuery table, without pulling the data locally: 
+```python
+# Run the same query, but save to a destination
+destination_table = 'communal-data.tmp.LIHTC_w_trcts' 
+job_config = bigquery.QueryJobConfig(write_disposition='WRITE_TRUNCATE', # Overwrite existing table (otherwise do WRITE_APPEND)
+                                     destination=destination_table)
+query_job = client.query(query, job_config=job_config) 
+query_job.result() # Wait for result to finish. Can let it run asynchronously by just omitting this line
+```
+For large tables (>50gb), it's often best to specify a [partition](https://cloud.google.com/bigquery/docs/partitioned-tables) column in the job config. 
 
+Creating a new BigQuery table from a pandas DataFrame
+```python
+d = pd.DataFrame([[1,2,3], [4,5,6]], columns=['a', 'b', 'c'])
+job_config = bigquery.LoadJobConfig(write_disposition='WRITE_TRUNCATE')
+job = client.load_table_from_dataframe(d, destination_table, job_config=job_config) 
+job.result()
+```
+For polars DataFrames you can just add `d.to_pandas()` first, or see [here](https://docs.pola.rs/user-guide/io/bigquery/#write). 
+
+Delete a table 
+```python
+client.delete_table(destination_table, not_found_ok=True)
+```
+
+## GCP buckets
