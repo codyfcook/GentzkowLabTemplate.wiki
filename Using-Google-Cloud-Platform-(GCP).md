@@ -70,9 +70,18 @@ For polars DataFrames you can just add `d.to_pandas()` first, or see [here](http
 Deleting a table:
 ```python
 client.delete_table(destination_table, not_found_ok=True)
-
-BigQuery charges $6 per terabyte scanned. While this rarely become prohibitively expensive, for querying large table (e.g., Infutor migration histories) please put some thought into how you write the query. Writing `select * from infutor` will scan the _entire_ table, when you may only need to select a few columns -- `select pid, address, movein_year, moveout_year from infutor` would be much cheaper. 
 ```
+
+### BQ pricing
+
+BigQuery charges $6 per terabyte scanned. While this rarely become prohibitively expensive, for querying large table (e.g., Infutor migration histories) please put some thought into how you write the query. 
+
+Here are a few rules of thumb: 
+- Only query the columns that you need. Be expectially careful using `*` anywhere, as it will query all the columns. For example, if you want to count rows within a group, use `count(1)` instead of `count(*)`
+- Many tables are partitioned, which means data is saved in chunks according to whatever column you partition on. For example, the Corelogic data is partitioned on `fips_code` (which are county-level identifiers). Including `where fips_code=17031` as a condition will query data for Cook County, IL, and the cost of scanning that much smaller slice of the table will be much lower. 
+- Some tables _require_ that you filter on the partition. This is just to make you think twice before querying without any partition-filters. If you need to scan the whole table, you can just include conditions that are true for the entire dataset, such as `where fips_code>0` 
+- If you frequently need to use the same data that is a derivative of one (or many) large tables, save off the result first either locally or in another BigQuery table. In general, the "build data" and "analyze data" steps should be separate, especially when the "build data" step is slow/costly. 
+
 
 ## GCP buckets
 Buckets are basically a super-sized version of Google Drive -- you can store anything you'd like there, and it has similar file system structure. I generally use it to store raw versions of data (e.g., before creating a cleaned BigQuery table to hold the data), or to store files that I want to be able to easily access from many different environments. 
