@@ -8,7 +8,8 @@ GCP includes a suite of different tools, similar to Amazon Web Services (AWS). F
 To setup access in your local environment, or on some other non-Google server (e.g., Grace at Yale), do the following: 
 1. Install the `gcloud` command line tool ([details](https://cloud.google.com/sdk/docs/install))
 2. Run `gcloud auth login` from terminal, which will open a browser page. Log into whichever Google account was given permissions 
-3. Run `gcloud config set project [project_name]` (usually `model-housing`) 
+3. Run `gcloud auth application-default login` and do the same
+4. Run `gcloud config set project [project_name]` (usually `model-housing`) 
 
 Permissions, billing, etc. are all set at the project level, so any work you do has to be with the project variable configured. I also use a `communal-data' project to store data (mostly in BigQuery) that is commonly used in many different projects, e.g., shapefiles for Census tracts. 
 
