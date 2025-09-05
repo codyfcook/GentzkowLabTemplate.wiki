@@ -13,6 +13,8 @@ To setup access in your local environment, or on some other non-Google server (e
 
 Permissions, billing, etc. are all set at the project level, so any work you do has to be with the project variable configured. I also use a `communal-data' project to store data (mostly in BigQuery) that is commonly used in many different projects, e.g., shapefiles for Census tracts. 
 
+These steps will also work on servers like Grace and Bouchet
+
 # Example usage
 
 There are web UIs for [BigQuery](https://console.cloud.google.com/bigquery?project=model-housing) and [Buckets](https://console.cloud.google.com/storage/browser?project=model-housing). However, I primarily use GCP tools via Python. 
